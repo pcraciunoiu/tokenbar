@@ -217,6 +217,18 @@ def projected_exhaustion(window, now):
     return at if at < reset else None
 
 
+def window_rows(windows):
+    """Com limite por modelo, a sessão fica sozinha e o resto forma pares."""
+    scoped = any(window.get('kind') == 'weekly-model' for window in windows)
+    if not scoped:
+        return [windows[start:start + 2] for start in range(0, len(windows), 2)]
+    sessions = [window for window in windows if window.get('kind') == 'session']
+    rest = [window for window in windows if window.get('kind') != 'session']
+    rows = [[window] for window in sessions]
+    rows.extend(rest[start:start + 2] for start in range(0, len(rest), 2))
+    return rows
+
+
 def pace_of(window, level, now, words):
     """Linha de ritmo de uma janela, igual à do painel do GNOME, ou None."""
     if level == 'off':
@@ -821,8 +833,7 @@ class PanelWindow:
         for name, windows in groups.items():
             if name:
                 card.append(label(name, 'group-title'))
-            for start in range(0, len(windows), 2):
-                pair = windows[start:start + 2]
+            for pair in window_rows(windows):
                 width = (CONTENT_WIDTH - COLUMN_GAP) // 2 if len(pair) == 2 else CONTENT_WIDTH
                 levels = ['off' if level == 'off' else pct_level(wd['usedPct'], self.options) for wd in pair]
                 reserve = any(pace_of(wd, lv, now, w) for wd, lv in zip(pair, levels))

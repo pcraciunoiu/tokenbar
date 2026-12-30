@@ -79,7 +79,7 @@ Arch e openSUSE).
 
 | Sigla | Ferramenta | De onde vêm os dados | Observações |
 | --- | --- | --- | --- |
-| `CLD`, `CLD2`, `CLD3`… | Claude Code | `~/.claude` e qualquer `~/.claude-<nome>` (as usadas com `CLAUDE_CONFIG_DIR`) | Sem limite fixo de contas: cada pasta encontrada entra na lista. Limites pelo endpoint de uso da Anthropic com o login que você já tem, tokens e custo pelos transcripts locais. |
+| `CLD`, `CLD2`, `CLD3`… | Claude Code | `~/.claude` e qualquer `~/.claude-<nome>` (as usadas com `CLAUDE_CONFIG_DIR`) | Sem limite fixo de contas: cada pasta encontrada entra na lista. Limites pelo endpoint de uso da Anthropic com o login que você já tem, inclusive o teto semanal do Fable quando a conta tem um; tokens e custo pelos transcripts locais. |
 | `OAI` | Codex / ChatGPT | `~/.codex/auth.json` e `~/.codex/sessions` | Limites pela API do ChatGPT; tokens e custo estimado pelos rollouts locais. |
 | `CUR`, `CUR2`… | Cursor | Login do IDE em `~/.config/Cursor` (e `~/.config/Cursor-<nome>`), e/ou o arquivo da CLI `~/.config/cursor/auth.json` | Uso do ciclo do plano pela API do painel do Cursor, com o login que já está no disco. A mesma conta no IDE e na CLI aparece uma vez; contas diferentes viram cartões separados. Precisa de `python3` para ler o banco do IDE. |
 | `AG` | Antigravity | O language server que o próprio Antigravity roda em `127.0.0.1` | Funciona com o Antigravity IDE aberto; fechado, mostra o último valor. |
