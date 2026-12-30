@@ -72,6 +72,24 @@ const dollarSign = () => (getLanguage() === 'pt' ? 'US$' : '$');
 // Traduz os rótulos de uma lista de opções [valor, chave].
 const localized = options => options.map(([value, key]) => [value, t(key)]);
 
+// Com um limite por modelo (Fable), a sessão fica sozinha e a semana divide a
+// linha com esse limite. Sem isso, as janelas seguem em pares.
+function windowRows(windows) {
+    const rows = [];
+    const scoped = windows.some(window => window.kind === 'weekly-model');
+    const list = scoped
+        ? [...windows.filter(window => window.kind === 'session'), ...windows.filter(window => window.kind !== 'session')]
+        : windows;
+    const paired = scoped ? list.filter(window => window.kind !== 'session') : list;
+    if (scoped) {
+        for (const window of list.filter(window => window.kind === 'session'))
+            rows.push([window]);
+    }
+    for (let i = 0; i < paired.length; i += 2)
+        rows.push(paired.slice(i, i + 2));
+    return rows;
+}
+
 export const TokenBarIndicator = GObject.registerClass(
 class TokenBarIndicator extends PanelMenu.Button {
     _init(extension) {
@@ -1279,8 +1297,7 @@ class TokenBarIndicator extends PanelMenu.Button {
         for (const [name, windows] of groups) {
             if (name)
                 section.add_child(new St.Label({style_class: 'tokenbar-group-title', text: name}));
-            for (let i = 0; i < windows.length; i += 2) {
-                const pair = windows.slice(i, i + 2);
+            for (const pair of windowRows(windows)) {
                 const width = pair.length === 2 ? (CONTENT_WIDTH - COLUMN_GAP) / 2 : CONTENT_WIDTH;
                 const row = new St.BoxLayout({style: `spacing: ${COLUMN_GAP}px;`});
                 const levels = pair.map(window => (level === 'off' ? 'off' : this._pctLevel(window.usedPct)));

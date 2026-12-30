@@ -33,6 +33,21 @@ test('Claude: janelas de 5 h e semanal, com duração e percentual limitado a 0-
     { kind: 'weekly-model', label: 'Sonnet', windowMinutes: 10080, usedPct: 3, resetsAt: '2026-10-17T09:00:00Z' }
   ]);
   assert.deepEqual(claude.mapWindows({}), []);
+  assert.deepEqual(claude.mapWindows({
+    five_hour: { utilization: 14, resets_at: '2026-12-30T19:20:00Z' },
+    seven_day: { utilization: 93, resets_at: '2027-01-04T14:00:00Z' },
+    seven_day_opus: null,
+    limits: [{
+      kind: 'weekly_scoped',
+      percent: 62,
+      resets_at: '2027-01-04T14:00:00Z',
+      scope: { model: { display_name: 'Fable' } }
+    }]
+  }).map((window) => [window.label, window.usedPct]), [
+    ['5h', 14],
+    ['Semana', 93],
+    ['Fable', 62]
+  ]);
 });
 
 test('Claude: rótulo do plano', () => {

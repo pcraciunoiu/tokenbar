@@ -145,11 +145,37 @@ function toWindow(kind, label, raw) {
   };
 }
 
+function scopedWindow(label, percent, resetsAt) {
+  const used = Number(percent);
+  if (!label || !Number.isFinite(used)) return null;
+  const reset = Date.parse(resetsAt || '');
+  return {
+    kind: 'weekly-model',
+    label: String(label),
+    windowMinutes: 7 * 24 * 60,
+    usedPct: Math.round(Math.min(Math.max(used, 0), 100)),
+    resetsAt: Number.isFinite(reset) ? new Date(Math.round(reset / 1000) * 1000).toISOString().replace('.000Z', 'Z') : null
+  };
+}
+
+// A API atual manda os limites por modelo em limits[] (Fable, e às vezes Opus/Sonnet).
+// Os campos seven_day_* antigos ficam de reserva quando essa lista não vem.
+function scopedWindows(usage) {
+  const fromLimits = [];
+  for (const item of Array.isArray(usage?.limits) ? usage.limits : []) {
+    if (item?.kind !== 'weekly_scoped') continue;
+    const window = scopedWindow(item?.scope?.model?.display_name, item?.percent, item?.resets_at);
+    if (window) fromLimits.push(window);
+  }
+  if (fromLimits.length) return fromLimits;
+  return SCOPED_WEEKLY.map(([key, label]) => toWindow('weekly-model', label, usage?.[key])).filter(Boolean);
+}
+
 export function mapWindows(usage) {
   const windows = [
     toWindow('session', '5h', usage?.five_hour),
     toWindow('weekly', t('label.week'), usage?.seven_day),
-    ...SCOPED_WEEKLY.map(([key, label]) => toWindow('weekly-model', label, usage?.[key]))
+    ...scopedWindows(usage)
   ];
   return windows.filter(Boolean);
 }
